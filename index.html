@@ -25,6 +25,7 @@
       -webkit-text-size-adjust: 100%;
     }
 
+    /* Layout dasar: HP / Mobile */
     .app-frame-wrap {
       position: fixed;
       inset: 0;
@@ -49,7 +50,6 @@
       background: #ffffff;
     }
 
-    /* Tombol pemicu share melayang */
     .share-fab {
       position: fixed;
       right: max(16px, env(safe-area-inset-right));
@@ -65,7 +65,7 @@
       color: #ffffff;
       font-size: 14px;
       font-weight: 600;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
       cursor: pointer;
     }
 
@@ -73,7 +73,6 @@
       background: #15803d;
     }
 
-    /* Modal / panel share teks & foto */
     .share-backdrop {
       position: fixed;
       inset: 0;
@@ -82,7 +81,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(15, 23, 42, 0.48);
+      background: rgba(15, 23, 42, 0.45);
     }
 
     .share-backdrop.open {
@@ -91,11 +90,13 @@
 
     .share-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
       background: #ffffff;
       border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -155,7 +156,7 @@
     }
 
     .share-preview {
-      max-height: 180px;
+      max-height: 170px;
       width: 100%;
       object-fit: contain;
       border-radius: 8px;
@@ -207,32 +208,52 @@
       background: #15803d;
     }
 
-    /* Penyesuaian tampilan Tablet & Laptop/PC */
-    @media (min-width: 768px) {
+    /* Tablet */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      body,
       .app-frame-wrap {
-        padding: 12px;
         background-color: #e2e8f0;
+      }
+
+      .app-frame-wrap {
+        padding: 10px;
       }
 
       .app-frame {
         border-radius: 10px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      }
-
-      .share-fab {
-        right: 24px;
-        bottom: 24px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
       }
     }
 
-    @media (min-width: 1200px) {
+    /* Komputer / Laptop / PC */
+    @media (min-width: 1024px) {
+      body,
       .app-frame-wrap {
-        padding: 16px 24px;
+        background-color: #e2e8f0;
+      }
+
+      .app-frame-wrap {
+        padding: 16px 20px;
+        align-items: center;
       }
 
       .app-frame {
+        width: 100%;
         max-width: 1440px;
+        height: 100%;
         border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+      }
+
+      .share-fab {
+        right: 32px;
+        bottom: 28px;
+        padding: 12px 18px;
+      }
+
+      .share-card {
+        max-width: 520px;
+        padding: 22px;
       }
     }
   </style>
@@ -260,16 +281,16 @@
       </div>
 
       <div>
-        <label for="shareText" class="share-label">Pesan Teks Hasil Input</label>
-        <textarea id="shareText" class="share-textarea" placeholder="Tulis atau tempel hasil input teks di sini..."></textarea>
+        <label for="shareText" class="share-label">Pesan Teks</label>
+        <textarea id="shareText" class="share-textarea" placeholder="Tulis pesan yang ingin dikirim..."></textarea>
       </div>
 
       <div>
-        <label for="sharePhoto" class="share-label">Foto Hasil Input (Opsional)</label>
+        <label for="sharePhoto" class="share-label">Pilih Foto (Opsional)</label>
         <input id="sharePhoto" type="file" accept="image/*" class="share-file-input">
       </div>
 
-      <img id="sharePreview" class="share-preview" alt="Pratinjau foto hasil input">
+      <img id="sharePreview" class="share-preview" alt="Pratinjau foto">
       <div id="shareStatus" class="share-status"></div>
 
       <div class="share-actions">
@@ -302,13 +323,9 @@
     }
     window.addEventListener('resize', syncViewportHeight);
 
-    function openModal(prefillText = '', dataUrlPhoto = '') {
-      if (typeof prefillText === 'string' && prefillText.length > 0) {
+    function openModal(prefillText = '') {
+      if (prefillText) {
         shareTextEl.value = prefillText;
-      }
-      if (dataUrlPhoto) {
-        sharePreviewEl.src = dataUrlPhoto;
-        sharePreviewEl.classList.add('visible');
       }
       shareStatusEl.textContent = '';
       shareModal.classList.add('open');
@@ -341,17 +358,6 @@
       };
       reader.readAsDataURL(file);
     });
-
-    function base64ToFile(base64Str, fileName, mimeType) {
-      const cleanBase64 = base64Str.includes(',') ? base64Str.split(',')[1] : base64Str;
-      const byteCharacters = atob(cleanBase64);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-      return new File([byteArray], fileName, { type: mimeType });
-    }
 
     async function shareToWhatsApp({ title = 'Dashboard', text = '', files = [] } = {}) {
       const shareData = {};
@@ -388,18 +394,7 @@
 
     sendShareBtn.addEventListener('click', async () => {
       const text = shareTextEl.value.trim();
-      let files = [];
-
-      if (sharePhotoEl.files && sharePhotoEl.files[0]) {
-        files = [sharePhotoEl.files[0]];
-      } else if (sharePreviewEl.src && sharePreviewEl.src.startsWith('data:image/')) {
-        const match = sharePreviewEl.src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-        if (match) {
-          const mimeType = match[1];
-          const ext = mimeType.split('/')[1] || 'png';
-          files = [base64ToFile(match[2], `hasil-input.${ext}`, mimeType)];
-        }
-      }
+      const files = sharePhotoEl.files && sharePhotoEl.files[0] ? [sharePhotoEl.files[0]] : [];
 
       if (!text && files.length === 0) {
         shareStatusEl.textContent = 'Isi teks atau pilih foto terlebih dahulu.';
@@ -424,30 +419,30 @@
       }
     });
 
-    // Menerima teks & foto hasil input dari dalam iframe (Google Apps Script)
     window.addEventListener('message', async (event) => {
       const data = event.data;
-      if (!data || typeof data !== 'object') return;
+      if (!data || data.type !== 'SHARE_WHATSAPP') return;
 
-      if (data.type === 'PREFILL_SHARE') {
-        openModal(data.text || '', data.imageDataUrl || '');
-        return;
+      let files = [];
+      if (Array.isArray(data.files) && data.files.length > 0) {
+        files = data.files
+          .filter((item) => item && item.base64 && item.name && item.type)
+          .map((item) => {
+            const byteCharacters = atob(item.base64);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+              byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            return new File([byteArray], item.name, { type: item.type });
+          });
       }
 
-      if (data.type === 'SHARE_WHATSAPP') {
-        let files = [];
-        if (Array.isArray(data.files) && data.files.length > 0) {
-          files = data.files
-            .filter((item) => item && item.base64 && item.name && item.type)
-            .map((item) => base64ToFile(item.base64, item.name, item.type));
-        }
-
-        await shareToWhatsApp({
-          title: data.title || 'Dashboard',
-          text: data.text || '',
-          files
-        });
-      }
+      await shareToWhatsApp({
+        title: data.title || 'Dashboard',
+        text: data.text || '',
+        files
+      });
     });
   </script>
 </body>
