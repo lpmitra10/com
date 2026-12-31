@@ -5,172 +5,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sistem Laporan Operasional</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; background: #e2e8f0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    /* HP: layar penuh */
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      background-color: #e2e8f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* HP / Mobile: layar penuh dengan area aman */
     .app-frame-wrap {
-      position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; background: #fff;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    }
-    .app-frame { display: block; width: 100%; height: 100%; border: 0; }
-
-    .share-fab {
-      position: fixed; z-index: 40;
-      right: calc(12px + env(safe-area-inset-right));
-      bottom: calc(76px + env(safe-area-inset-bottom));
-      width: 52px; height: 52px; border: 0; border-radius: 999px;
-      background: #15803d; color: #fff; font-size: 13px; font-weight: 700;
-      box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow: hidden;
     }
 
-    /* HP: panel muncul dari bawah */
-    .share-backdrop { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; background: rgba(15,23,42,.5); }
-    .share-backdrop.open { display: flex; }
-    .share-card {
-      width: 100%; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 16px 16px 0 0;
-      padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
-      display: flex; flex-direction: column; gap: 12px;
+    .app-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background-color: #ffffff;
     }
-    .share-header { display: flex; justify-content: space-between; align-items: center; }
-    h2 { font-size: 17px; color: #0f172a; }
-    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px; }
-    textarea { width: 100%; min-height: 130px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: 16px/1.4 inherit; font-family: inherit; resize: vertical; }
-    input[type=file] { width: 100%; font-size: 14px; }
-    .preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
-    .preview img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
-    .share-status { font-size: 13px; color: #475569; min-height: 18px; }
-    .share-actions { display: flex; gap: 8px; }
-    button.btn { flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
-    button.btn.primary { background: #15803d; border-color: #15803d; color: #fff; }
-    .share-close { border: 0; background: none; font-size: 26px; width: 40px; height: 40px; cursor: pointer; }
 
     /* Tablet */
     @media (min-width: 600px) {
-      .share-backdrop { align-items: center; padding: 16px; }
-      .share-card { max-width: 480px; border-radius: 14px; }
-      .share-fab { width: auto; height: auto; padding: 12px 18px; bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .app-frame-wrap {
+        padding: 10px;
+        background-color: #e2e8f0;
+      }
+
+      .app-frame {
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      }
     }
-    /* PC */
+
+    /* Komputer / Laptop / PC */
     @media (min-width: 1024px) {
-      .app-frame-wrap { padding: 12px; background: #e2e8f0; }
-      .app-frame { border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(15,23,42,.1); }
-      .share-fab { right: 28px; bottom: 28px; }
+      .app-frame-wrap {
+        padding: 16px 20px;
+        align-items: center;
+        background-color: #e2e8f0;
+      }
+
+      .app-frame {
+        max-width: 1440px;
+        border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+      }
     }
   </style>
 </head>
 <body>
   <div class="app-frame-wrap">
-    <iframe id="gasFrame" class="app-frame" title="Aplikasi laporan"
+    <iframe
+      id="gasFrame"
+      class="app-frame"
+      title="Aplikasi laporan"
       src="https://script.google.com/macros/s/AKfycbylXhTB0spcxhpKVt3TnEXBL81Q3S9D7IxM6r9lGd8wbb8SdUq4Vr4E7Un1rKyE6HFA/exec"
-      allow="clipboard-read; clipboard-write; web-share; camera; geolocation" allowfullscreen></iframe>
-  </div>
-
-  <button id="openShareBtn" type="button" class="share-fab" aria-label="Bagikan ke WhatsApp">Share WA</button>
-
-  <div id="shareModal" class="share-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
-    <div class="share-card">
-      <div class="share-header">
-        <h2 id="shareTitle">Kirim teks &amp; foto ke WhatsApp</h2>
-        <button id="closeShareBtn" type="button" class="share-close" aria-label="Tutup">&times;</button>
-      </div>
-      <div>
-        <label for="shareText">Pesan teks</label>
-        <textarea id="shareText" placeholder="Tulis laporan..."></textarea>
-      </div>
-      <div>
-        <label for="sharePhoto">Foto (opsional, boleh lebih dari satu)</label>
-        <input id="sharePhoto" type="file" accept="image/*" multiple>
-      </div>
-      <div id="sharePreview" class="preview"></div>
-      <div id="shareStatus" class="share-status" role="status"></div>
-      <div class="share-actions">
-        <button id="cancelShareBtn" type="button" class="btn">Batal</button>
-        <button id="sendShareBtn" type="button" class="btn primary">Kirim</button>
-      </div>
-    </div>
+      allow="clipboard-read; clipboard-write; web-share; camera; geolocation"
+      allowfullscreen>
+    </iframe>
   </div>
 
   <script>
-    const $ = (id) => document.getElementById(id);
-    const modal = $('shareModal'), textEl = $('shareText'), photoEl = $('sharePhoto'),
-          previewEl = $('sharePreview'), statusEl = $('shareStatus');
-    let files = [];
+    const wrapEl = document.querySelector('.app-frame-wrap');
 
-    function setFiles(list) {
-      previewEl.querySelectorAll('img').forEach((img) => URL.revokeObjectURL(img.src));
-      previewEl.textContent = '';
-      files = list;
-      files.forEach((f) => {
-        const img = new Image();
-        img.src = URL.createObjectURL(f);
-        img.alt = f.name;
-        previewEl.appendChild(img);
-      });
+    function syncViewportHeight() {
+      if (wrapEl && window.visualViewport) {
+        wrapEl.style.height = `${window.visualViewport.height}px`;
+      }
     }
 
-    function openModal() { statusEl.textContent = ''; modal.classList.add('open'); }
-    function closeModal() { modal.classList.remove('open'); }
-    function reset() { textEl.value = ''; photoEl.value = ''; setFiles([]); closeModal(); }
-
-    function download(file) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(file);
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
     }
-
-    async function send() {
-      const text = textEl.value.trim();
-      if (!text && !files.length) {
-        statusEl.textContent = 'Isi teks atau pilih foto dulu.';
-        return;
-      }
-      // Cadangan: sebagian versi WhatsApp tidak membawa teks bersama foto
-      if (text && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-
-      const data = files.length ? { text, files } : { text };
-      const supported = navigator.share && (!files.length || (navigator.canShare && navigator.canShare({ files })));
-      if (supported) {
-        try {
-          await navigator.share(data);
-          reset();
-        } catch (err) {
-          statusEl.textContent = err.name === 'AbortError'
-            ? 'Berbagi dibatalkan.'
-            : 'Ketuk Kirim sekali lagi.';
-        }
-        return;
-      }
-      // Browser tidak bisa mengirim file (umumnya di PC)
-      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank', 'noopener');
-      files.forEach(download);
-      statusEl.textContent = files.length
-        ? 'Teks dibuka di WhatsApp. Foto sudah diunduh, lampirkan di chat.'
-        : 'Teks dibuka di WhatsApp.';
-    }
-
-    $('openShareBtn').addEventListener('click', openModal);
-    $('closeShareBtn').addEventListener('click', closeModal);
-    $('cancelShareBtn').addEventListener('click', closeModal);
-    $('sendShareBtn').addEventListener('click', send);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-    photoEl.addEventListener('change', () => setFiles(Array.from(photoEl.files)));
-
-    // Jembatan dari aplikasi Google Apps Script di dalam iframe
-    window.addEventListener('message', (e) => {
-      if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/i.test(e.origin)) return;
-      const data = e.data || {};
-      if (data.type === 'WA_PING') e.source.postMessage({ type: 'WA_BRIDGE_READY' }, e.origin);
-      if (data.type === 'SHARE_WHATSAPP') {
-        photoEl.value = '';
-        textEl.value = data.text || '';
-        setFiles((data.files || []).filter((f) => f instanceof File));
-        openModal();
-        send();
-      }
-    });
+    window.addEventListener('resize', syncViewportHeight);
   </script>
 </body>
 </html>
